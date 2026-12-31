@@ -25,17 +25,10 @@ class AppUpdateService {
   static const int currentVersionCode = 9;
   static const String currentVersionName = '1.3.1';
   static const String defaultFeedUrl =
-      'https://github.com/paven1910-cloud/bsngoc-threads-studio/releases/latest/download/latest.json';
+      'https://raw.githubusercontent.com/paven1910-cloud/bsngoc-threads-studio/releases/latest.json';
   static const _channel = MethodChannel('com.bsngocyhgt/updater');
 
   /// Checks a remote `latest.json` manifest (or direct `.apk` link) for updates.
-  /// Expected JSON schema:
-  /// {
-  ///   "versionCode": 10,
-  ///   "versionName": "1.3.2",
-  ///   "apkUrl": "https://.../BSNgoc_Threads_Studio.apk",
-  ///   "changelog": "Mô tả tính năng mới"
-  /// }
   static Future<AppUpdateInfo> checkForUpdate(String feedUrl) async {
     final trimmed = feedUrl.trim().isEmpty ? defaultFeedUrl : feedUrl.trim();
 
@@ -49,11 +42,19 @@ class AppUpdateService {
         versionCode: currentVersionCode + 1,
         versionName: 'Bản mới từ link trực tiếp',
         apkUrl: trimmed,
-        changelog: 'Tải trực tiếp và mở trình cài đặt cập nhật đè lên app hiện tại.',
+        changelog:
+            'Tải trực tiếp và mở trình cài đặt cập nhật đè lên app hiện tại.',
       );
     }
 
-    final res = await http.get(uri).timeout(const Duration(seconds: 20));
+    // Cache-bust GitHub CDN so newly pushed releases are detected immediately.
+    final bustUri = uri.replace(
+      queryParameters: {
+        ...uri.queryParameters,
+        't': DateTime.now().millisecondsSinceEpoch.toString(),
+      },
+    );
+    final res = await http.get(bustUri).timeout(const Duration(seconds: 20));
     if (res.statusCode != 200) {
       throw Exception('Không đọc được thông tin cập nhật (HTTP ${res.statusCode}).');
     }

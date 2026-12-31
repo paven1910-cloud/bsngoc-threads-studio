@@ -575,7 +575,7 @@ class ThreadPost {
 
 class StudioSettings {
   static const defaultGitHubUpdateUrl =
-      'https://github.com/paven1910-cloud/bsngoc-threads-studio/releases/latest/download/latest.json';
+      'https://raw.githubusercontent.com/paven1910-cloud/bsngoc-threads-studio/releases/latest.json';
 
   const StudioSettings({
     this.handle = '@bsngocyhgt',
@@ -604,8 +604,13 @@ class StudioSettings {
   final String imageModel;
   final String updateFeedUrl;
 
-  String get effectiveUpdateFeedUrl =>
-      updateFeedUrl.trim().isEmpty ? defaultGitHubUpdateUrl : updateFeedUrl.trim();
+  String get effectiveUpdateFeedUrl {
+    final v = updateFeedUrl.trim();
+    if (v.isEmpty || v.contains('/releases/latest/download/')) {
+      return defaultGitHubUpdateUrl;
+    }
+    return v;
+  }
 
   bool get hasGeminiKey => geminiApiKey.trim().isNotEmpty;
 
